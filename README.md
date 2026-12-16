@@ -15,7 +15,7 @@ Herramienta pública de liquidación de expensas con archivo compartido en servi
 
 ## Arquitectura y publicación
 
-GitHub Pages sirve la interfaz desde `docs` de `main`. La API está en `https://sof-ia-administracion.vercel.app/api/settlements`, desplegada en el proyecto Vercel `sof-ia-administracion`. El mismo proyecto también sirve la interfaz.
+GitHub Pages sirve la interfaz desde `docs` de `main`. La API está en `https://sof-ia-administracion-alvaroguzmandgs-projects.vercel.app/api/settlements`, desplegada en el proyecto Vercel `sof-ia-administracion`. El mismo proyecto también sirve la interfaz.
 
 La función `api/settlements.js` usa Vercel Blob privado con credenciales OIDC del proyecto. Los archivos no exponen credenciales ni URLs de almacenamiento al navegador; la API entrega los registros públicamente según el acceso solicitado. Cada JSON guarda datos y PDF en base64, de modo que una sola escritura conserva la liquidación completa. CORS permite usar la API desde GitHub Pages. No se guardan datos en el repositorio ni en el disco temporal de la función.
 

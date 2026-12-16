@@ -68,7 +68,7 @@ test('server archive survives cleared browser data and is visible in a fresh dev
 });
 test('previous browser records can be moved to the shared server archive',async({page})=>{
  const fixture=JSON.parse(readFileSync(new URL('../fixtures/reference-december2026.json',import.meta.url)));await page.goto('/');
- const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('sof-ia-administracion-v1')));expect(state.expenses[0].amount).toBe(fixture.total-1854200);
+ const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('sof-ia-administracion-v1')));expect(state.expenses.reduce((sum,e)=>sum+e.amount,0)).toBe(fixture.total);
  await page.evaluate(state=>localStorage.setItem('sof-ia-administracion-history-v1',JSON.stringify([{id:'legacy',savedAt:'2026-12-01T12:00:00Z',state}])),state);
  await page.reload();await expect(page.locator('#migrate-history')).toBeVisible();await page.locator('#migrate-history').click();await expect(page.locator('.history-row')).toHaveCount(1);await expect(page.locator('#migrate-history')).toHaveCount(0);await page.evaluate(()=>localStorage.clear());await page.reload();await expect(page.locator('.history-row')).toHaveCount(1);
 });

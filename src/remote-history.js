@@ -1,4 +1,4 @@
-const base=import.meta.env.DEV?'':(import.meta.env.VITE_ARCHIVE_URL||'https://sof-ia-administracion.vercel.app');
+const base=import.meta.env.DEV?'':(import.meta.env.VITE_ARCHIVE_URL||'https://sof-ia-administracion-alvaroguzmandgs-projects.vercel.app');
 const endpoint=base+'/api/settlements';
 async function request(query='',options={}){
  let response;try{response=await fetch(endpoint+query,{...options,cache:'no-store',headers:{'Content-Type':'application/json',...options.headers}});}catch{throw Error('No se pudo conectar con el servidor. Intentá nuevamente.');}
