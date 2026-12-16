@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {initial,calculate,validate,restoreConfiguration,unitMoney} from '../src/model.js';
-import {saveSettlement,readHistory} from '../src/history.js';
+import {saveSettlement,readHistory,deleteSettlement} from '../src/history.js';
 import {createPdf} from '../src/pdf.js';
 import {PDFDocument} from 'pdf-lib';
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/reference-december2026.json',import.meta.url)));
@@ -18,3 +18,13 @@ test('old drafts retain names, expenses and benefit with fixed unit types',()=>{
 test('saved records reopen with the exact reference calculation',()=>{const db=new Map(),storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};let draft=structuredClone(initial);saveSettlement(storage,draft);draft.expenses[0].amount=1;saveSettlement(storage,draft);assert.equal(readHistory(storage).length,2);const original=readHistory(storage)[1].state;assert.equal(calculate(original).rows[0].discounted,79605.53);assert.equal(calculate(original).rows[16].discounted,99505.48);assert.equal(saveSettlement(storage,draft).duplicate,true);assert.equal(readHistory(storage).length,2);});
 test('storage failures are reported',()=>{const storage={getItem:()=>null,setItem:()=>{throw Error('QuotaExceededError');}};assert.throws(()=>saveSettlement(storage,initial));});
 test('reference PDF is one A4 page',async()=>{const pdf=await PDFDocument.load(await createPdf(initial));assert.equal(pdf.getPageCount(),1);assert.equal(pdf.getPages()[0].getWidth(),595.2);});
+
+test('deletion requires the exact confirmation and removes only the selected settlement',()=>{
+ const db=new Map(),storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
+ const original=saveSettlement(storage,initial).entry;const next=structuredClone(initial);next.period='2027-01';const second=saveSettlement(storage,next).entry;
+ const before=JSON.stringify(readHistory(storage));
+ for(const word of ['', 'borra','BORRAR',' borrar ']){assert.throws(()=>deleteSettlement(storage,original.id,word));assert.equal(JSON.stringify(readHistory(storage)),before);}
+ assert.throws(()=>deleteSettlement(storage,'missing','borrar'));assert.equal(JSON.stringify(readHistory(storage)),before);
+ deleteSettlement(storage,original.id,'borrar');assert.deepEqual(readHistory(storage).map(e=>e.id),[second.id]);
+ storage.setItem=()=>{throw Error('Storage unavailable');};assert.throws(()=>deleteSettlement(storage,second.id,'borrar'));assert.equal(readHistory(storage)[0].id,second.id);
+});

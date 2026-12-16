@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}@media print{header,.intro,.editor,.preview-toolbar,.summary,.download-bar,.print-button,.history-panel,footer,#toast{display:none}.workspace{display:block}.preview-panel{border:0}.paper-area{background:white;padding:0}.paper{box-shadow:none}main{padding:0}}
 
 .history-row h3::first-letter{text-transform:uppercase}
+
+.delete-button{color:#a23f42}.dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}#delete-dialog{width:calc(100% - 32px)}#delete-entry{font-size:12px;padding:12px;border-radius:6px;background:#f7f1f3;color:var(--wine)}#delete-confirmation{margin-top:8px}#confirm-delete:disabled{cursor:not-allowed}#delete-error{color:#a23f42;font-size:12px}.history-actions{flex-wrap:wrap}

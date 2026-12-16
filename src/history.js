@@ -13,3 +13,12 @@ export function saveSettlement(storage,state){
  entries.unshift(entry);storage.setItem(historyKey,JSON.stringify(entries));
  return {entry,duplicate:false,entries};
 }
+
+export function deleteSettlement(storage,id,confirmation){
+ if(confirmation!=='borrar')throw Error('Escribí borrar para confirmar.');
+ const entries=readHistory(storage);
+ if(!entries.some(entry=>entry.id===id))throw Error('No se encontró la liquidación guardada.');
+ const remaining=entries.filter(entry=>entry.id!==id);
+ storage.setItem(historyKey,JSON.stringify(remaining));
+ return remaining;
+}

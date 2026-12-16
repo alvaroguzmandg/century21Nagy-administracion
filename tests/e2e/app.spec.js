@@ -40,3 +40,21 @@ test('all units display the exact reference PDF values after loading and reopeni
  await expect(page.locator('.paper-units tbody tr').first()).toContainText('79.605,53');
  await expect(page.locator('.paper-units tbody tr').nth(16)).toContainText('99.505,48');
 });
+
+test('delete a chosen settlement only after typing borrar, with cancellation and persistence',async({page})=>{
+ await page.goto('/');await page.locator('#save-settlement').click();
+ await page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true}).fill('400000');await page.locator('#save-settlement').click();
+ await expect(page.locator('.history-row')).toHaveCount(2);
+ const original=page.locator('.history-row').last();await original.getByRole('button',{name:'Eliminar',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Eliminar liquidación'}),input=dialog.getByLabel('Palabra de confirmación'),confirm=dialog.getByRole('button',{name:'Eliminar liquidación',exact:true});
+ await expect(dialog).toBeVisible();await expect(input).toBeFocused();await expect(confirm).toBeDisabled();await expect(dialog.locator('#delete-entry')).toContainText('2.011.071,00');
+ await input.fill('borra');await expect(confirm).toBeDisabled();await input.fill('BORRAR');await expect(confirm).toBeDisabled();await input.fill('borrar');await expect(confirm).toBeEnabled();
+ await dialog.getByRole('button',{name:'Cancelar'}).click();await expect(dialog).not.toBeVisible();await expect(page.locator('.history-row')).toHaveCount(2);
+ await original.getByRole('button',{name:'Eliminar',exact:true}).click();await expect(input).toHaveValue('');await expect(confirm).toBeDisabled();await page.keyboard.press('Escape');await expect(dialog).not.toBeVisible();
+ await original.getByRole('button',{name:'Eliminar',exact:true}).click();await input.fill('borrar');await confirm.click();
+ await expect(dialog).not.toBeVisible();await expect(page.locator('.history-row')).toHaveCount(1);await expect(page.locator('.history-row')).toContainText('2.061.071,00');await expect(page.locator('#total')).toContainText('2.061.071,00');
+ await page.reload();await expect(page.locator('.history-row')).toHaveCount(1);await expect(page.locator('#total')).toContainText('2.061.071,00');
+ const dl=page.waitForEvent('download');await page.locator('#download').click();expect((await dl).suggestedFilename()).toBe('expensas-2026-12.pdf');
+ await page.setViewportSize({width:390,height:844});await page.locator('.history-row').getByRole('button',{name:'Eliminar',exact:true}).click();await expect(dialog).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ await page.screenshot({path:'test-results/delete-mobile.png',fullPage:true});await input.fill('borrar');await input.press('Enter');await expect(dialog).not.toBeVisible();await expect(page.locator('.history-empty')).toHaveText('Todavía no guardaste liquidaciones.');await page.reload();await expect(page.locator('.history-row')).toHaveCount(0);
+});
