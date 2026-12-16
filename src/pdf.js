@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import {calculate,month,money} from './model.js';
+import {calculate,month,money,unitMoney} from './model.js';
 export async function createPdf(state){
  const doc=await PDFDocument.create();doc.setTitle('Liquidación de expensas '+month(state.period));doc.setAuthor('sof-ia-administracion');
  const page=doc.addPage([595.2,841.68]),regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
@@ -13,7 +13,7 @@ export async function createPdf(state){
  rect(38,270,519.2,31,wine);text('TOTAL',48,279,10,{font:bold,color:white});text(money(data.total),547.2,277,14,{font:bold,color:white,align:'right',maxWidth:200});
  const x=[38,71,265,363,450,557.2],top=326,h=17;
  rect(38,top,519.2,32,pale);text('UF',46,top+11,8,{font:bold,color:wine});text('TITULAR',79,top+11,8,{font:bold,color:wine});text('TIPOLOGÍA',273,top+11,8,{font:bold,color:wine});text('EXPENSAS',442,top+11,8,{font:bold,color:wine,align:'right'});text('PAGO EN TÉRMINO',549.2,top+11,8,{font:bold,color:wine,align:'right',maxWidth:99});
- data.rows.forEach((r,i)=>{let y=top+32+i*h;if(i%2===1)rect(38,y,519.2,h,rgb(.985,.98,.98));rect(x[4],y,x[5]-x[4],h,pale);text(r.id,46,y+4,8.5,{color:muted});text(r.name,79,y+4,8.5,{maxWidth:178});text(r.rooms===1?'Monoambiente':'Dos ambientes',273,y+4,8,{maxWidth:82});text(money(r.amount),442,y+4,8.3,{align:'right',maxWidth:75});text(money(r.discounted),549.2,y+4,8.5,{align:'right',maxWidth:91,color:wine});});
+ data.rows.forEach((r,i)=>{let y=top+32+i*h;if(i%2===1)rect(38,y,519.2,h,rgb(.985,.98,.98));rect(x[4],y,x[5]-x[4],h,pale);text(r.id,46,y+4,8.5,{color:muted});text(r.name,79,y+4,8.5,{maxWidth:178});text(r.rooms===1?'Monoambiente':'Dos ambientes',273,y+4,8,{maxWidth:82});text(unitMoney(r.amount,r.rooms),442,y+4,8.3,{align:'right',maxWidth:75});text(money(r.discounted),549.2,y+4,8.5,{align:'right',maxWidth:91,color:wine});});
  rule(766);text(`Los pagos realizados antes del día ${state.deadlineDay} acceden al beneficio`,38,779,9,{color:muted,maxWidth:519});text(`de un ${state.discount}% de descuento.`,38,793,9,{font:bold,color:wine,maxWidth:519});
  return doc.save();
 }

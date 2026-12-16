@@ -1,0 +1,175 @@
+{
+  "source": "LIQUIDACION EXOENSAS DICIEMBRE 2026..pdf",
+  "total": 2011071,
+  "discount": 5,
+  "rows": [
+    {
+      "id": "A",
+      "name": "Alejandro Pacheco",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "B",
+      "name": "María Luz Villafañez",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "C",
+      "name": "Juan Manuel Rodriguez",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "D",
+      "name": "Cecilia Martínez",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "E",
+      "name": "Gabriela Vallejos",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "F",
+      "name": "José Luis Barrios",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "G",
+      "name": "Francesca Liccardo",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "H",
+      "name": "Facundo García",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "I",
+      "name": "Iara Mendoza",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "J",
+      "name": "Kevin Medina",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "K",
+      "name": "Joaco Wolber",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "L",
+      "name": "Cristian Joel Gallo",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "M",
+      "name": "Florencia Medranda",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "N",
+      "name": "René Bua",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "Ñ",
+      "name": "Soledad Correa",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "O",
+      "name": "Viviana Monteamore",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "P",
+      "name": "María Florencia Palermo",
+      "rooms": 2,
+      "amount": 104742.611,
+      "discounted": 99505.48
+    },
+    {
+      "id": "Q",
+      "name": "Walter Figueroa",
+      "rooms": 2,
+      "amount": 104742.611,
+      "discounted": 99505.48
+    },
+    {
+      "id": "R",
+      "name": "Monica Celendano",
+      "rooms": 2,
+      "amount": 104742.611,
+      "discounted": 99505.48
+    },
+    {
+      "id": "S",
+      "name": "Gringo Perez",
+      "rooms": 2,
+      "amount": 104742.611,
+      "discounted": 99505.48
+    },
+    {
+      "id": "T",
+      "name": "Horacio Krampe",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "U",
+      "name": "Rodrigo Díaz",
+      "rooms": 1,
+      "amount": 83795.2954,
+      "discounted": 79605.53
+    },
+    {
+      "id": "V",
+      "name": "Diego Caretti",
+      "rooms": 2,
+      "amount": 104742.611,
+      "discounted": 99505.48
+    },
+    {
+      "id": "W",
+      "name": "Vilma Farias",
+      "rooms": 2,
+      "amount": 104742.611,
+      "discounted": 99505.48
+    }
+  ]
+}

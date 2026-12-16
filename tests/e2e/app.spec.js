@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 test('save and reopen independent settlements, editable benefit and fixed unit types',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');
@@ -25,3 +26,17 @@ test('save and reopen independent settlements, editable benefit and fixed unit t
  expect(errors).toEqual([]);await page.screenshot({path:'test-results/desktop.png',fullPage:true});
 });
 test('mobile layout and removed text',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.getByRole('heading',{name:'Liquidación de expensas',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);await expect(page.locator('body')).not.toContainText('Tus cuentas');await expect(page.locator('body')).not.toContainText('Expensas claras');await expect(page.locator('#import,#export')).toHaveCount(0);await page.screenshot({path:'test-results/mobile.png',fullPage:true});});
+
+test('all units display the exact reference PDF values after loading and reopening',async({page})=>{
+ const fixture=JSON.parse(readFileSync(new URL('../fixtures/reference-december2026.json',import.meta.url)));
+ await page.goto('/');
+ for(const [i,row] of fixture.rows.entries()){
+  const cells=page.locator('.paper-units tbody tr').nth(i).locator('td');
+  await expect(cells.nth(0)).toHaveText(row.id);
+  await expect(cells.nth(3)).toHaveText(new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',minimumFractionDigits:2,maximumFractionDigits:row.rooms===1?4:3}).format(row.amount));
+  await expect(cells.nth(4)).toHaveText(new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',minimumFractionDigits:2}).format(row.discounted));
+ }
+ await page.locator('#save-settlement').click();await page.reload();await page.locator('.history-row button[data-open]').click();
+ await expect(page.locator('.paper-units tbody tr').first()).toContainText('79.605,53');
+ await expect(page.locator('.paper-units tbody tr').nth(16)).toContainText('99.505,48');
+});

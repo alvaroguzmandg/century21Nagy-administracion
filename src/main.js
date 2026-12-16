@@ -1,5 +1,5 @@
 import './style.css';
-import {initial,calculate,money,month,validate,restoreConfiguration} from './model.js';
+import {initial,calculate,money,unitMoney,month,validate,restoreConfiguration} from './model.js';
 import {readHistory,saveSettlement} from './history.js';
 import {createPdf} from './pdf.js';
 const key='sof-ia-administracion-v1';
@@ -31,7 +31,7 @@ function renderTab(){
 function update(){
  const data=calculate(state);$('#total').textContent=money(data.total);if($('#editor-total'))$('#editor-total').textContent=money(data.total);
  if($('#discount-help'))$('#discount-help').textContent=`${state.discount}% de descuento para pagos anteriores al día ${state.deadlineDay}.`;
- $('#paper').innerHTML=`<div class="paper-accent"></div><h3>LIQUIDACIÓN DE EXPENSAS</h3><p class="paper-period">${esc(month(state.period).toUpperCase())}</p><table class="paper-expenses"><tbody>${state.expenses.map(e=>`<tr><td>${esc(e.name)}</td><td>${money(e.amount)}</td></tr>`).join('')}<tr class="paper-total"><td>TOTAL</td><td>${money(data.total)}</td></tr></tbody></table><table class="paper-units"><colgroup><col style="width:6.4%"><col style="width:37.3%"><col style="width:18.9%"><col style="width:16.8%"><col style="width:20.6%"></colgroup><thead><tr><th>UF</th><th>TITULAR</th><th>TIPOLOGÍA</th><th>EXPENSAS</th><th>PAGO EN TÉRMINO</th></tr></thead><tbody>${data.rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.name)}</td><td>${r.rooms===1?'Monoambiente':'Dos ambientes'}</td><td>${money(r.amount)}</td><td>${money(r.discounted)}</td></tr>`).join('')}</tbody></table><p class="paper-note">Los pagos realizados antes del día ${state.deadlineDay} acceden al beneficio<br><b>de un ${state.discount}% de descuento.</b></p>`;
+ $('#paper').innerHTML=`<div class="paper-accent"></div><h3>LIQUIDACIÓN DE EXPENSAS</h3><p class="paper-period">${esc(month(state.period).toUpperCase())}</p><table class="paper-expenses"><tbody>${state.expenses.map(e=>`<tr><td>${esc(e.name)}</td><td>${money(e.amount)}</td></tr>`).join('')}<tr class="paper-total"><td>TOTAL</td><td>${money(data.total)}</td></tr></tbody></table><table class="paper-units"><colgroup><col style="width:6.4%"><col style="width:37.3%"><col style="width:18.9%"><col style="width:16.8%"><col style="width:20.6%"></colgroup><thead><tr><th>UF</th><th>TITULAR</th><th>TIPOLOGÍA</th><th>EXPENSAS</th><th>PAGO EN TÉRMINO</th></tr></thead><tbody>${data.rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.name)}</td><td>${r.rooms===1?'Monoambiente':'Dos ambientes'}</td><td>${unitMoney(r.amount,r.rooms)}</td><td>${money(r.discounted)}</td></tr>`).join('')}</tbody></table><p class="paper-note">Los pagos realizados antes del día ${state.deadlineDay} acceden al beneficio<br><b>de un ${state.discount}% de descuento.</b></p>`;
  persist();
 }
 function renderHistory(){
