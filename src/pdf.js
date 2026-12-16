@@ -1,19 +1,19 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import {calculate,month} from './model.js';
-const number=n=>n.toFixed(2).replace('.',',');
+import {calculate,month,money} from './model.js';
 export async function createPdf(state){
- const doc=await PDFDocument.create(); doc.setTitle('Liquidación de expensas '+month(state.period));doc.setAuthor('sof-ia-administracion');
- const page=doc.addPage([595.2,841.68]), regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
- const data=calculate(state), black=rgb(0,0,0),blue=rgb(0.65,0.79,0.92);
- const text=(value,x,top,size=10,font=regular,maxWidth)=>{let label=String(value).replace(/[\u0000-\u001f\u007f]/g,' '); try{font.encodeText(label);}catch{label=label.replace(/[^\x20-\xFFÑñ€]/g,'?');}let actual=size;if(maxWidth)actual=Math.min(size,maxWidth/font.widthOfTextAtSize(label,size)*size); page.drawText(label,{x,y:841.68-top-actual,size:actual,font,color:black});};
- const box=(x,y,w,h,fill)=>page.drawRectangle({x,y:841.68-y-h,width:w,height:h,borderWidth:0.7,borderColor:black,...(fill?{color:fill}:{})});
- const right=(v,x,top,size=10)=>{const actual=Math.min(size,58/regular.widthOfTextAtSize(v,size)*size);text(v,x-regular.widthOfTextAtSize(v,actual),top,actual);};
- text('LIQUIDACIÓN DE EXPENSAS '+month(state.period).split(' de ')[0].toUpperCase(),54,129,18,bold,490);
- const x=[51,194,284,346,499],start=239,h=15.3;
- state.expenses.forEach((e,i)=>{let y=start+i*h;box(x[0],y,x[2]-x[0],h);if(i)box(x[1],y,x[2]-x[1],h);box(x[2],y,x[3]-x[2],h);text(e.name,x[0]+2,y+2,10,regular,x[2]-x[0]-5);right(number(e.amount),x[3]-2,y+2,9.5);});
- let y=start+8*h;box(x[0],y,x[1]-x[0],h);box(x[1],y,x[2]-x[1],h);box(x[2],y,x[3]-x[2],h);text('TOTAL',x[0]+2,y+2);right(number(data.total),x[3]-2,y+2,9.5);
- const top=407;box(x[3],top-h,x[4]-x[3],h,blue);text('DESCUENTO PAGO EN TERMINO',x[3]+2,top-h+2,9.5,regular,x[4]-x[3]-4);
- data.rows.forEach((r,i)=>{const yy=top+i*h;for(let j=0;j<4;j++)box(x[j],yy,x[j+1]-x[j],h,j===3?blue:undefined);text('UIF '+r.id+' '+r.name,x[0]+2,yy+2,10,regular,x[1]-x[0]-5);text(r.rooms===1?'Monoambiente':'Dos Ambientes',x[1]+2,yy+2,10,regular,x[2]-x[1]-5);right(number(r.amount),x[3]-2,yy+2,9.5);right(number(r.discounted),x[4]-2,yy+2,10);});
- text(`NOTA   LOS PAGOS REALIZADOS ANTES DEL DIA ${state.deadlineDay}, ACCEDEN AL BENEFICIO DE UN ${state.discount}% DESCUENTO`,51,797,8,regular,493);
+ const doc=await PDFDocument.create();doc.setTitle('Liquidación de expensas '+month(state.period));doc.setAuthor('sof-ia-administracion');
+ const page=doc.addPage([595.2,841.68]),regular=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
+ const data=calculate(state),wine=rgb(.447,.184,.263),ink=rgb(.19,.16,.17),muted=rgb(.47,.42,.44),line=rgb(.89,.86,.86),pale=rgb(.97,.94,.95),white=rgb(1,1,1);
+ const text=(value,x,top,size=9,{font=regular,color=ink,maxWidth,align='left'}={})=>{let label=String(value).replace(/[\u0000-\u001f\u007f]/g,' ');try{font.encodeText(label);}catch{label=label.replace(/[^\x20-\xFFÑñ€]/g,'?');}let actual=maxWidth?Math.min(size,maxWidth/font.widthOfTextAtSize(label,size)*size):size;page.drawText(label,{x:align==='right'?x-font.widthOfTextAtSize(label,actual):x,y:841.68-top-actual,size:actual,font,color});};
+ const rect=(x,y,width,height,color)=>page.drawRectangle({x,y:841.68-y-height,width,height,color});
+ const rule=(y)=>page.drawLine({start:{x:38,y:841.68-y},end:{x:557.2,y:841.68-y},thickness:.5,color:line});
+ rect(38,42,28,3,wine);text('LIQUIDACIÓN DE EXPENSAS',38,59,21,{font:bold,color:wine,maxWidth:519});
+ text(month(state.period).toUpperCase(),38,90,11,{color:muted});
+ state.expenses.forEach((e,i)=>{const y=122+i*18;if(i%2===0)rect(38,y,519.2,18,rgb(.98,.975,.97));text(e.name,48,y+4,8.5,{maxWidth:365});text(money(e.amount),547.2,y+4,9,{align:'right',maxWidth:120});});
+ rect(38,270,519.2,31,wine);text('TOTAL',48,279,10,{font:bold,color:white});text(money(data.total),547.2,277,14,{font:bold,color:white,align:'right',maxWidth:200});
+ const x=[38,71,265,363,450,557.2],top=326,h=17;
+ rect(38,top,519.2,32,pale);text('UF',46,top+11,8,{font:bold,color:wine});text('TITULAR',79,top+11,8,{font:bold,color:wine});text('TIPOLOGÍA',273,top+11,8,{font:bold,color:wine});text('EXPENSAS',442,top+11,8,{font:bold,color:wine,align:'right'});text('PAGO EN TÉRMINO',549.2,top+11,8,{font:bold,color:wine,align:'right',maxWidth:99});
+ data.rows.forEach((r,i)=>{let y=top+32+i*h;if(i%2===1)rect(38,y,519.2,h,rgb(.985,.98,.98));rect(x[4],y,x[5]-x[4],h,pale);text(r.id,46,y+4,8.5,{color:muted});text(r.name,79,y+4,8.5,{maxWidth:178});text(r.rooms===1?'Monoambiente':'Dos ambientes',273,y+4,8,{maxWidth:82});text(money(r.amount),442,y+4,8.3,{align:'right',maxWidth:75});text(money(r.discounted),549.2,y+4,8.5,{align:'right',maxWidth:91,color:wine});});
+ rule(766);text(`Los pagos realizados antes del día ${state.deadlineDay} acceden al beneficio`,38,779,9,{color:muted,maxWidth:519});text(`de un ${state.discount}% de descuento.`,38,793,9,{font:bold,color:wine,maxWidth:519});
  return doc.save();
 }
