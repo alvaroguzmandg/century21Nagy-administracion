@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {initial,calculate,eligible,validate} from '../src/model.js';
+import {createPdf} from '../src/pdf.js';
+import {PDFDocument} from 'pdf-lib';
+test('reference data and corrected distribution',()=>{const d=calculate(initial);assert.equal(d.total,2011071);assert.equal(d.rows.length,24);assert.equal(d.weight,25.5);assert.equal(d.rows.filter(r=>r.rooms===1).length,18);assert.equal(d.rows[0].amount,78865.53);assert.equal(d.rows[16].amount,98581.91);assert.equal(Math.round(d.rows.reduce((s,r)=>s+r.amount,0)*100),201107100);assert.equal(d.rows[0].discounted,74922.25);});
+test('distributions close for small totals, alternate weights and zero',()=>{for(const weight of [1.25,2])for(const amount of [0,.01,.07,1,99.99,2011071,9999999999.99]){let s=structuredClone(initial);s.twoWeight=weight;s.expenses.forEach(e=>e.amount=0);s.expenses[0].amount=amount;let d=calculate(s);assert.equal(d.rows.reduce((sum,r)=>sum+Math.round(r.amount*100),0),Math.round(amount*100));assert.ok(d.rows.every(r=>r.discounted>=0&&r.discounted<=r.amount));}});
+test('discount boundary is exclusive and restricted to liquidation month',()=>{assert.equal(eligible(initial,'2026-12-09'),true);assert.equal(eligible(initial,'2026-12-10'),false);assert.equal(eligible(initial,'2026-12-11'),false);assert.equal(eligible(initial,'2026-11-09'),false);assert.equal(eligible(initial,''),false);});
+test('backup validation rejects invalid data',()=>{assert.equal(validate(structuredClone(initial)).version,1);for(const mutate of [s=>s.expenses[0].amount=-1,s=>s.units.pop(),s=>s.units[0].id='bad',s=>s.discount=101,s=>s.period='2026-99']){const s=structuredClone(initial);mutate(s);assert.throws(()=>validate(s));}});
+test('generated PDF is a single A4 page',async()=>{const bytes=await createPdf(initial);const pdf=await PDFDocument.load(bytes);assert.equal(pdf.getPageCount(),1);assert.equal(pdf.getPages()[0].getWidth(),595.2);});
