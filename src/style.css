@@ -8,3 +8,5 @@
 .history-row h3::first-letter{text-transform:uppercase}
 
 .delete-button{color:#a23f42}.dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}#delete-dialog{width:calc(100% - 32px)}#delete-entry{font-size:12px;padding:12px;border-radius:6px;background:#f7f1f3;color:var(--wine)}#delete-confirmation{margin-top:8px}#confirm-delete:disabled{cursor:not-allowed}#delete-error{color:#a23f42;font-size:12px}.history-actions{flex-wrap:wrap}
+
+#local-migration:not(:empty){margin-top:18px;padding:16px;background:#f7f1f3;border-radius:8px}#local-migration p{margin:0 0 12px;font-size:12px;color:var(--wine)}

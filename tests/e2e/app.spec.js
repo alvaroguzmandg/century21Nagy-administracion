@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
+test.beforeEach(async({request})=>{await request.post('/__test/reset-archive');});
 test('save and reopen independent settlements, editable benefit and fixed unit types',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');
  await expect(page.locator('#total')).toContainText('2.011.071,00');
@@ -9,6 +10,7 @@ test('save and reopen independent settlements, editable benefit and fixed unit t
  await page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true}).fill('400000');
  await expect(page.locator('#total')).toContainText('2.061.071,00');
  await page.getByRole('button',{name:'Guardar liquidación',exact:true}).click();
+ await expect(page.locator('.history-row')).toHaveCount(2);
  await page.getByRole('button',{name:'Guardar liquidación',exact:true}).click();
  await expect(page.locator('.history-row')).toHaveCount(2);
  await page.reload();await expect(page.locator('.history-row')).toHaveCount(2);
@@ -36,13 +38,13 @@ test('all units display the exact reference PDF values after loading and reopeni
   await expect(cells.nth(3)).toHaveText(new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',minimumFractionDigits:2,maximumFractionDigits:row.rooms===1?4:3}).format(row.amount));
   await expect(cells.nth(4)).toHaveText(new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',minimumFractionDigits:2}).format(row.discounted));
  }
- await page.locator('#save-settlement').click();await page.reload();await page.locator('.history-row button[data-open]').click();
+ await page.locator('#save-settlement').click();await expect(page.locator('.history-row')).toHaveCount(1);await page.reload();await page.locator('.history-row button[data-open]').click();
  await expect(page.locator('.paper-units tbody tr').first()).toContainText('79.605,53');
  await expect(page.locator('.paper-units tbody tr').nth(16)).toContainText('99.505,48');
 });
 
 test('delete a chosen settlement only after typing borrar, with cancellation and persistence',async({page})=>{
- await page.goto('/');await page.locator('#save-settlement').click();
+ await page.goto('/');await page.locator('#save-settlement').click();await expect(page.locator('.history-row')).toHaveCount(1);
  await page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true}).fill('400000');await page.locator('#save-settlement').click();
  await expect(page.locator('.history-row')).toHaveCount(2);
  const original=page.locator('.history-row').last();await original.getByRole('button',{name:'Eliminar',exact:true}).click();
@@ -57,4 +59,16 @@ test('delete a chosen settlement only after typing borrar, with cancellation and
  const dl=page.waitForEvent('download');await page.locator('#download').click();expect((await dl).suggestedFilename()).toBe('expensas-2026-12.pdf');
  await page.setViewportSize({width:390,height:844});await page.locator('.history-row').getByRole('button',{name:'Eliminar',exact:true}).click();await expect(dialog).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
  await page.screenshot({path:'test-results/delete-mobile.png',fullPage:true});await input.fill('borrar');await input.press('Enter');await expect(dialog).not.toBeVisible();await expect(page.locator('.history-empty')).toHaveText('Todavía no guardaste liquidaciones.');await page.reload();await expect(page.locator('.history-row')).toHaveCount(0);
+});
+
+test('server archive survives cleared browser data and is visible in a fresh device context',async({page,browser})=>{
+ await page.goto('/');await page.locator('#save-settlement').click();await expect(page.locator('.history-row')).toHaveCount(1);
+ await page.evaluate(()=>localStorage.clear());await page.reload();await expect(page.locator('.history-row')).toHaveCount(1);
+ const otherContext=await browser.newContext(),other=await otherContext.newPage();try{await other.goto('http://127.0.0.1:5173/');await expect(other.locator('.history-row')).toHaveCount(1);await other.locator('.history-row').getByRole('button',{name:'Abrir',exact:true}).click();await expect(other.locator('.paper-units tbody tr').first()).toContainText('79.605,53');}finally{await otherContext.close();}
+});
+test('previous browser records can be moved to the shared server archive',async({page})=>{
+ const fixture=JSON.parse(readFileSync(new URL('../fixtures/reference-december2026.json',import.meta.url)));await page.goto('/');
+ const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('sof-ia-administracion-v1')));expect(state.expenses[0].amount).toBe(fixture.total-1854200);
+ await page.evaluate(state=>localStorage.setItem('sof-ia-administracion-history-v1',JSON.stringify([{id:'legacy',savedAt:'2026-12-01T12:00:00Z',state}])),state);
+ await page.reload();await expect(page.locator('#migrate-history')).toBeVisible();await page.locator('#migrate-history').click();await expect(page.locator('.history-row')).toHaveCount(1);await expect(page.locator('#migrate-history')).toHaveCount(0);await page.evaluate(()=>localStorage.clear());await page.reload();await expect(page.locator('.history-row')).toHaveCount(1);
 });
