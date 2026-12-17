@@ -9,7 +9,7 @@ try{const previous=localStorage.getItem(key);if(previous)state=restoreConfigurat
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 3h7l4 4v14H6V3zM14 3v5h5M9 12h6m-6 4h6"/></svg>';
 document.querySelector('#app').innerHTML=`
-<header><a class="brand" href="./" aria-label="Century 21 Nagy Administración"><img class="brand-logo" src="${logoDataUrl}" alt="Century 21 Nagy · Administración de consorcios"><span class="brand-wordmark">CENTURY 21 <b>NAGY</b><span class="brand-sub">ADMINISTRACIÓN DE CONSORCIOS</span></span></a><span class="free"><i></i> Gratis · Sin registro</span></header>
+<header><a class="brand" href="./" aria-label="Century 21 Nagy Administración"><img class="brand-logo" src="${logoDataUrl}" alt="Century 21 Nagy · Administración de consorcios"><span class="brand-wordmark">CENTURY 21 <b>NAGY</b><span class="brand-sub">ADMINISTRACIÓN DE CONSORCIOS</span></span></a></header>
 <main><div class="intro"><h1>Liquidación de expensas</h1></div>
 <div class="workspace"><section class="editor"><div class="panel-top"><span class="step">01</span><h2>Prepará tu liquidación</h2></div>
 <div class="periods"><label>Mes de liquidación<input type="month" id="period" required></label><label>Gastos correspondientes a<input type="month" id="expensesPeriod" required></label></div>
