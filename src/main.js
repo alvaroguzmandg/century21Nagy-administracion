@@ -1,5 +1,5 @@
 import './style.css';
-import {initial,calculate,money,unitMoney,month,validate} from './model.js';
+import {initial,calculate,money,unitMoney,month,validate,restoreConfiguration} from './model.js';
 import {readHistory,saveSettlement,deleteSettlement,getSettlement,downloadSettlement} from './remote-history.js';
 import {readHistory as readLocalHistory,historyKey} from './history.js';
 import {logoDataUrl} from './brand.js';
@@ -20,6 +20,7 @@ document.querySelector('#app').innerHTML=`
 <footer><span>CENTURY 21 NAGY · Administración</span><p>Las liquidaciones guardadas están disponibles para cualquiera que abra este enlace.</p></footer></main><div id="toast" role="status"></div><dialog id="reset-dialog"><h2>¿Volver al modelo original?</h2><p>Se reemplazará la liquidación actual. El registro de liquidaciones guardadas se conserva.</p><div><button id="cancel-reset">Cancelar</button><button id="confirm-reset" class="primary">Restablecer modelo</button></div></dialog><dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description"><form id="delete-form"><h2 id="delete-title">Eliminar liquidación</h2><p id="delete-entry"></p><p id="delete-description">Esta liquidación se eliminará del registro. Para confirmar, escribí <strong>borrar</strong>.</p><label for="delete-confirmation">Palabra de confirmación</label><input id="delete-confirmation" name="confirmation" type="text" autocomplete="off" spellcheck="false" autocapitalize="none" pattern="borrar" required><p id="delete-error" role="alert" hidden></p><div class="dialog-actions"><button type="button" id="cancel-delete">Cancelar</button><button type="submit" id="confirm-delete" class="primary" disabled>Eliminar liquidación</button></div></form></dialog><dialog id="reload-draft-dialog" aria-labelledby="reload-draft-title"><h2 id="reload-draft-title">¿Cargar gastos actualizados?</h2><p>Se reemplazarán los cambios que todavía no guardaste por el borrador del servidor.</p><div><button id="cancel-reload-draft">Cancelar</button><button class="primary" id="confirm-reload-draft">Cargar gastos actualizados</button></div></dialog>`;
 const $=s=>document.querySelector(s);
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),4000);}
+function legacyDraft(){try{const raw=localStorage.getItem('sof-ia-administracion-v1');return raw?restoreConfiguration(JSON.parse(raw)):initial;}catch{return initial;}}
 function hasUnsavedChanges(){return JSON.stringify(state)!==JSON.stringify(draftBase)||[...document.querySelectorAll('.editor input')].some(input=>!input.checkValidity());}
 function updateDraftControls(){
  const status=$('#save-state'),busy=draftLoading||draftSaving;status.className='draft-status';
@@ -33,7 +34,7 @@ function updateDraftControls(){
 }
 async function refreshDraft(){
  draftLoading=true;draftIssue='';updateDraftControls();
- try{const draft=await loadDraft();state=structuredClone(draft?.state||initial);draftBase=structuredClone(state);draftRevision=draft?.revision||null;draftReady=true;draftPhase='loaded';setPeriodFields();renderTab();}
+ try{const draft=await loadDraft();state=structuredClone(draft?.state||legacyDraft());draftBase=structuredClone(draft?.state||initial);draftRevision=draft?.revision||null;draftReady=true;draftPhase='loaded';setPeriodFields();renderTab();}
  catch{draftIssue='No se pudo cargar el borrador del servidor. Reintentá antes de editar los gastos.';}
  finally{draftLoading=false;updateDraftControls();$('#save-settlement').disabled=!draftReady;$('#download').disabled=!draftReady;}
 }

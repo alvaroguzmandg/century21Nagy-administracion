@@ -1,3 +1,4 @@
+import {initial} from '../../src/model.js';
 import {test,expect} from '@playwright/test';
 test.describe.configure({mode:'serial'});
 test.beforeEach(async({request})=>{await request.post('/__test/reset-archive');});
@@ -18,4 +19,9 @@ test('unsaved edits stay red and do not leak to other visitors; same-field confl
 test('failed loading or saving never claims that changes were saved',async({page})=>{
  await page.route('**/api/draft',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Servidor no disponible'})}));await page.goto('/');await expect(page.locator('#save-draft')).toBeDisabled();await expect(page.locator('#save-state')).toHaveText('No se pudo cargar el borrador');await page.unroute('**/api/draft');await page.locator('#reload-draft').click();await ready(page);
  await page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true}).fill('1');await page.route('**/api/draft',route=>route.request().method()==='PUT'?route.abort():route.continue());await page.locator('#save-draft').click();await expect(page.locator('#save-state')).toHaveText('Los cambios todavía no se han guardado');await expect(page.locator('#draft-error')).toContainText('No se pudo conectar');await expect(page.locator('#save-draft')).toBeEnabled();await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);await page.screenshot({path:'test-results/draft-unsaved-mobile.png',fullPage:true});
+});
+
+test('legacy browser draft is recoverable only before the first shared save',async({page})=>{
+ const legacy=structuredClone(initial);legacy.period='2027-02';legacy.expenses[0].amount=777;await page.addInitScript(state=>localStorage.setItem('sof-ia-administracion-v1',JSON.stringify(state)),legacy);await page.goto('/');await expect(page.locator('#period')).toHaveValue('2027-02');await expect(page.locator('#save-state')).toHaveText('Los cambios todavía no se han guardado');await save(page);
+ await page.getByRole('spinbutton',{name:'EDENOR (ESPACIOS COMÚNES)',exact:true}).fill('888');await save(page);await page.reload();await ready(page);await expect(page.getByRole('spinbutton',{name:'EDENOR (ESPACIOS COMÚNES)',exact:true})).toHaveValue('888');
 });
