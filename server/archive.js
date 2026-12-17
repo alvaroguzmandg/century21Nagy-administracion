@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {restoreConfiguration} from '../src/model.js';
 import {createPdf} from '../src/pdf.js';
+import {documentTemplateId} from '../src/brand.js';
 export function canonicalSnapshot(input){
  let s;try{s=restoreConfiguration(input);}catch{throw Object.assign(Error('Datos de liquidación inválidos.'),{status:400});}
  return {version:1,period:s.period,expensesPeriod:s.expensesPeriod,discount:s.discount,deadlineDay:s.deadlineDay,twoWeight:1.25,expenses:s.expenses.map(e=>({name:e.name,amount:e.amount})),units:s.units.map(u=>({id:u.id,name:u.name,rooms:u.rooms}))};
@@ -21,7 +22,7 @@ export function createArchive(blob){
   },
   async get(id){const entry=await read(id);if(!entry)throw Object.assign(Error('No se encontró la liquidación.'),{status:404});return entry;},
   async save(input,savedAt){
-   const state=canonicalSnapshot(input),id=createHash('sha256').update(JSON.stringify(state)).digest('hex');
+   const state=canonicalSnapshot(input),id=createHash('sha256').update(JSON.stringify({template:documentTemplateId,state})).digest('hex');
    const existing=await read(id);if(existing)return {entry:publicEntry(existing),duplicate:true};
    const date=savedAt===undefined?new Date():new Date(savedAt);if(!Number.isFinite(date.getTime())||date.getTime()>Date.now()+60000)throw Object.assign(Error('Fecha de guardado inválida.'),{status:400});
    const entry={id,savedAt:date.toISOString(),state,pdfBase64:Buffer.from(await createPdf(state)).toString('base64')};

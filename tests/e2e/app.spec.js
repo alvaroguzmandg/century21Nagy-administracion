@@ -4,7 +4,7 @@ test.beforeEach(async({request})=>{await request.post('/__test/reset-archive');}
 test('save and reopen independent settlements, editable benefit and fixed unit types',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');
  await expect(page.locator('#total')).toContainText('2.011.071,00');
- await expect(page.locator('.paper-total')).toHaveCSS('background-color','rgb(114, 47, 67)');
+ await expect(page.locator('.paper-total')).toHaveCSS('background-color','rgb(23, 23, 23)');
  await page.getByRole('button',{name:'Guardar liquidación',exact:true}).click();
  await expect(page.locator('.history-row')).toHaveCount(1);
  await page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true}).fill('400000');

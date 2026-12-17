@@ -1,6 +1,6 @@
-# sof-ia-administracion
+# Century 21 Nagy · Administración
 
-Herramienta pública de liquidación de expensas con archivo compartido en servidor y descarga de PDF A4. Basada en el modelo de diciembre de 2026, con gastos de noviembre.
+Herramienta de Century 21 Nagy Administración de Consorcios para la liquidación de expensas con archivo compartido en servidor y descarga de PDF A4. Basada en el modelo de diciembre de 2026, con gastos de noviembre.
 
 - Ocho rubros y 24 unidades precargadas; titulares editables, tipologías fijas (18 monoambientes y 6 dos ambientes).
 - Importes exactos del PDF de referencia: para $2.011.071 de gastos, cada monoambiente tiene $83.795,2954 y cada dos ambientes $104.742,611. Con 5% de descuento resultan $79.605,53 y $99.505,48.
@@ -15,7 +15,7 @@ Herramienta pública de liquidación de expensas con archivo compartido en servi
 
 ## Arquitectura y publicación
 
-GitHub Pages sirve la interfaz desde `docs` de `main`. La API está en `https://sof-ia-administracion-alvaroguzmandgs-projects.vercel.app/api/settlements`, desplegada en el proyecto Vercel `sof-ia-administracion`. El mismo proyecto también sirve la interfaz.
+GitHub Pages sirve la interfaz desde `docs` de `main`. La API está en `https://century21nagy-administracion.vercel.app/api/settlements`, desplegada en el proyecto Vercel `century21nagy-administracion`. El mismo proyecto también sirve la interfaz.
 
 La función `api/settlements.js` usa Vercel Blob privado con credenciales OIDC del proyecto. Los archivos no exponen credenciales ni URLs de almacenamiento al navegador; la API entrega los registros públicamente según el acceso solicitado. Cada JSON guarda datos y PDF en base64, de modo que una sola escritura conserva la liquidación completa. CORS permite usar la API desde GitHub Pages. No se guardan datos en el repositorio ni en el disco temporal de la función.
 
@@ -37,3 +37,5 @@ npm run build
 El servidor de desarrollo Vite incluye una implementación en memoria de la API, solo para desarrollo y pruebas. Los tests verifican contratos HTTP, persistencia entre clientes independientes, migración local, fallos de escritura, deduplicación y confirmación de borrado. La producción importa `@vercel/blob` directamente y no tiene ninguna alternativa en memoria.
 
 Para publicar: confirmar y subir código y `docs` a GitHub; desplegar el mismo commit en el proyecto Vercel conectado. El almacenamiento se administra desde la sección Storage de ese proyecto. Las credenciales OIDC y los archivos `.env`/`.vercel` no se versionan.
+
+Enlace público: https://alvaroguzmandg.github.io/century21Nagy-administracion/ . Las claves antiguas del borrador local se conservan por compatibilidad. Los PDF de liquidaciones anteriores se conservan como fueron guardados; las nuevas usan la plantilla Century 21 Nagy.

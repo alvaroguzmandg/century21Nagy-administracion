@@ -8,7 +8,7 @@ export function createHandler(archive){return async(req,res)=>{
  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Methods','GET, POST, DELETE, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type');res.setHeader('Access-Control-Expose-Headers','Content-Disposition');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  if(req.method==='OPTIONS'){res.statusCode=204;res.end();return;}
  try{
-  const url=new URL(req.url,'https://sof-ia-administracion-alvaroguzmandgs-projects.vercel.app'),id=url.searchParams.get('id');
+  const url=new URL(req.url,'https://century21nagy-administracion.vercel.app'),id=url.searchParams.get('id');
   if(req.method==='GET'){
    if(!id){send(res,200,{entries:await archive.list()});return;}
    const entry=await archive.get(id);
