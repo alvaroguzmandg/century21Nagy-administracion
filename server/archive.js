@@ -1,11 +1,7 @@
 import {createHash} from 'node:crypto';
-import {restoreConfiguration} from '../src/model.js';
+import {canonicalSnapshot} from './snapshot.js';
 import {createPdf} from '../src/pdf.js';
 import {documentTemplateId} from '../src/brand.js';
-export function canonicalSnapshot(input){
- let s;try{s=restoreConfiguration(input);}catch{throw Object.assign(Error('Datos de liquidación inválidos.'),{status:400});}
- return {version:1,period:s.period,expensesPeriod:s.expensesPeriod,discount:s.discount,deadlineDay:s.deadlineDay,twoWeight:1.25,expenses:s.expenses.map(e=>({name:e.name,amount:e.amount})),units:s.units.map(u=>({id:u.id,name:u.name,rooms:u.rooms}))};
-}
 export function createArchive(blob){
  const validId=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id);
  const path=id=>{if(!validId(id))throw Object.assign(Error('Liquidación inválida.'),{status:400});return `settlements/${id}.json`;};

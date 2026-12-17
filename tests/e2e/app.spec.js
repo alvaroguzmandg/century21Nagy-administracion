@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
+import {initial} from '../../src/model.js';
 test.beforeEach(async({request})=>{await request.post('/__test/reset-archive');});
 test('save and reopen independent settlements, editable benefit and fixed unit types',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');
@@ -19,7 +20,7 @@ test('save and reopen independent settlements, editable benefit and fixed unit t
  await expect(page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true})).toHaveValue('350000');
  await page.getByRole('tab',{name:'Unidades'}).click();await expect(page.locator('.unit-row')).toHaveCount(24);
  await expect(page.locator('.unit-row select')).toHaveCount(0);await expect(page.locator('.unit-type').nth(16)).toHaveText('Dos ambientes');
- await page.locator('#name-0').fill('Titular actualizado');await page.reload();await page.getByRole('tab',{name:'Unidades'}).click();await expect(page.locator('#name-0')).toHaveValue('Titular actualizado');
+ await page.locator('#name-0').fill('Titular actualizado');await page.locator('#save-draft').click();await expect(page.locator('#save-state')).toHaveText('Cambios guardados');await page.reload();await page.getByRole('tab',{name:'Unidades'}).click();await expect(page.locator('#name-0')).toHaveValue('Titular actualizado');
  await page.getByRole('tab',{name:'Descuento'}).click();await expect(page.locator('#twoWeight,#payment-date')).toHaveCount(0);
  await page.locator('#discount').fill('10');await page.locator('#deadlineDay').fill('15');
  await expect(page.locator('.paper-note')).toContainText('día 15');await expect(page.locator('.paper-note')).toContainText('10%');
@@ -45,7 +46,7 @@ test('all units display the exact reference PDF values after loading and reopeni
 
 test('delete a chosen settlement only after typing borrar, with cancellation and persistence',async({page})=>{
  await page.goto('/');await page.locator('#save-settlement').click();await expect(page.locator('.history-row')).toHaveCount(1);
- await page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true}).fill('400000');await page.locator('#save-settlement').click();
+ await page.getByRole('spinbutton',{name:'LIMPIEZA',exact:true}).fill('400000');await page.locator('#save-draft').click();await expect(page.locator('#save-state')).toHaveText('Cambios guardados');await page.locator('#save-settlement').click();
  await expect(page.locator('.history-row')).toHaveCount(2);
  const original=page.locator('.history-row').last();await original.getByRole('button',{name:'Eliminar',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Eliminar liquidación'}),input=dialog.getByLabel('Palabra de confirmación'),confirm=dialog.getByRole('button',{name:'Eliminar liquidación',exact:true});
@@ -68,7 +69,7 @@ test('server archive survives cleared browser data and is visible in a fresh dev
 });
 test('previous browser records can be moved to the shared server archive',async({page})=>{
  const fixture=JSON.parse(readFileSync(new URL('../fixtures/reference-december2026.json',import.meta.url)));await page.goto('/');
- const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('sof-ia-administracion-v1')));expect(state.expenses.reduce((sum,e)=>sum+e.amount,0)).toBe(fixture.total);
+ const state=structuredClone(initial);expect(state.expenses.reduce((sum,e)=>sum+e.amount,0)).toBe(fixture.total);
  await page.evaluate(state=>localStorage.setItem('sof-ia-administracion-history-v1',JSON.stringify([{id:'legacy',savedAt:'2026-12-01T12:00:00Z',state}])),state);
  await page.reload();await expect(page.locator('#migrate-history')).toBeVisible();await page.locator('#migrate-history').click();await expect(page.locator('.history-row')).toHaveCount(1);await expect(page.locator('#migrate-history')).toHaveCount(0);await page.evaluate(()=>localStorage.clear());await page.reload();await expect(page.locator('.history-row')).toHaveCount(1);
 });

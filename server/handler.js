@@ -1,5 +1,5 @@
-const send=(res,status,body)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(body));};
-async function readBody(req){
+export const send=(res,status,body)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(body));};
+export async function readBody(req){
  let body=req.body;if(body===undefined){let size=0,chunks=[];for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>65536)throw Object.assign(Error('La liquidación supera el tamaño permitido.'),{status:413});chunks.push(Buffer.from(chunk));}body=Buffer.concat(chunks).toString('utf8');}
  if(Buffer.byteLength(typeof body==='string'?body:JSON.stringify(body))>65536)throw Object.assign(Error('La liquidación supera el tamaño permitido.'),{status:413});
  try{const parsed=typeof body==='string'?JSON.parse(body):body;if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw Error();return parsed;}catch{throw Object.assign(Error('Datos inválidos.'),{status:400});}
